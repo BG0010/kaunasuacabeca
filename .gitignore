@@ -1,0 +1,14 @@
+# Fotos de clientes: só entram no repositório com autorização
+Clientes/
+IMG/
+
+# Identidade visual (PDFs de referência, só local)
+Visual/
+
+# Sistema / editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+__pycache__/
+node_modules/
