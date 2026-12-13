@@ -1,7 +1,7 @@
 /* Admin da agenda: login de Kau e edição dos dias/horários disponíveis */
 import {
   modo, aoMudarLogin, entrar, sair, redefinirSenha, mensagemErro,
-  ouvirDias, salvarDia, hoje, somarDias, deTexto, ordenarHorarios, horaValida,
+  ouvirDias, salvarDia, hoje, somarDias, deTexto, ordenarHorarios, horaValida, ehEmail,
 } from "./dados.js";
 import { criarCalendario, dataPorExtenso, dataCurta } from "./calendario.js";
 
@@ -27,7 +27,8 @@ if (modo === "desligado") {
     telaPainel.hidden = !usuario;
     $("#sair").hidden = !usuario;
     $("#admin-email").hidden = !usuario;
-    $("#admin-email").textContent = usuario ? usuario.email : "";
+    // Login por usuário: não mostra o e-mail interno na tela
+    $("#admin-email").textContent = usuario ? (usuario.email && !usuario.email.endsWith("@bg0010.github.io") ? usuario.email : "Kau") : "";
     if (usuario) iniciarPainel();
     else $("#login-email").focus();
   });
@@ -41,7 +42,7 @@ $("#form-login").addEventListener("submit", async (ev) => {
   const erro = $("#login-erro");
   const botao = $("#login-botao");
   if (!email.trim() || !senha) {
-    erro.textContent = "✕ Preencha o e-mail e a senha.";
+    erro.textContent = "✕ Preencha o usuário e a senha.";
     erro.hidden = false;
     return;
   }
@@ -64,9 +65,9 @@ $("#form-login").addEventListener("submit", async (ev) => {
 $("#esqueci").addEventListener("click", async () => {
   const email = $("#login-email").value.trim();
   const info = $("#login-info");
-  if (!email) {
-    info.textContent = "Escreva seu e-mail no campo acima e toque de novo em \"Esqueci minha senha\".";
-    $("#login-email").focus();
+  if (!ehEmail(email)) {
+    // Login por usuário não tem e-mail para receber o link
+    info.textContent = "Para trocar a senha, entre no painel do Firebase › Authentication › Usuários › ⋮ › Redefinir senha.";
     return;
   }
   try {

@@ -23,7 +23,7 @@ ferramentas/            gerar_icones.py, que gera os SVGs de novo
 ## Agenda (dias e horários de Kau)
 
 - **Clientes** veem no site um calendário com os dias e horários livres, escolhem um e enviam o pedido pelo WhatsApp com tudo preenchido.
-- **Kau** entra em `admin.html` com e-mail e senha, toca nos dias e coloca os horários disponíveis. Quando confirma uma cliente, marca o horário como **Reservado** e ele some para as outras.
+- **Kau** entra em https://bg0010.github.io/kaunasuacabeca/admin.html com usuário e senha, toca nos dias e coloca os horários disponíveis. Quando confirma uma cliente, marca o horário como **Reservado** e ele some para as outras.
 - O banco guarda **só** dias e horários. Nenhum dado de cliente fica salvo.
 
 Para testar sem configurar nada, use o modo demonstração no computador (`localhost`): `index.html?demo` e `admin.html?demo`
@@ -32,7 +32,11 @@ Para testar sem configurar nada, use o modo demonstração no computador (`local
 ### Configurar a agenda (Firebase, grátis, uma vez só)
 
 1. Acesse https://console.firebase.google.com, faça login com a conta Google de Kau e clique em **Criar projeto** (ex.: `kaunasuacabeca`). O Google Analytics pode ficar desligado.
-2. **Authentication** › Começar › **E-mail/senha** › Ativar. Em **Usuários** › Adicionar usuário, crie o login de Kau (e-mail e senha) e copie o **UID** que aparece.
+2. **Authentication** › Começar › **E-mail/senha** › Ativar. Em **Usuários** › Adicionar usuário, crie o login de Kau e copie o **UID** que aparece.
+   - O admin entra com **usuário** (não precisa ser e-mail). Como o Firebase só aceita e-mail, o usuário vira um e-mail interno: os bytes do usuário em hexadecimal + `@bg0010.github.io`. Para descobrir qual e-mail cadastrar:
+     `node -e "const u=process.argv[1];console.log(Buffer.from(u,'utf8').toString('hex')+'@bg0010.github.io')" "SEU_USUARIO"`
+   - A senha é digitada só no painel do Firebase. **Nunca coloque usuário ou senha em arquivos do projeto**, porque o repositório é público.
+   - Se digitar um e-mail de verdade no login, ele é usado como está (e aí "Esqueci minha senha" funciona por e-mail).
 3. **Firestore Database** › Criar banco de dados › modo de **produção** › região `southamerica-east1` (São Paulo).
 4. Em Firestore › **Regras**, cole o conteúdo de `firestore.rules`, troque `COLE_AQUI_O_UID_DO_ADMIN` (na função `ehAdmin`) pelo UID do passo 2 e clique em **Publicar**.
 5. Em ⚙️ Configurações do projeto › Seus apps › ícone **Web** (`</>`), registre o app e copie o objeto `firebaseConfig`.

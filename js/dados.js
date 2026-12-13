@@ -164,9 +164,25 @@ export async function aoMudarLogin(callback) {
   auth.onAuthStateChanged(a, callback);
 }
 
-export async function entrar(email, senha, manterConectado = false) {
+/*
+ * O Firebase só aceita e-mail como login. Para permitir um USUÁRIO (ex.: com símbolos),
+ * ele vira um e-mail interno: bytes do usuário em hexadecimal + "@bg0010.github.io"
+ * (domínio do próprio site, que não recebe e-mails). Esse é o e-mail a cadastrar no Firebase.
+ * Se a pessoa digitar um e-mail de verdade, ele é usado como está.
+ */
+const DOMINIO_USUARIO = "bg0010.github.io";
+export const ehEmail = (t) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.trim());
+export function loginParaEmail(entrada) {
+  const t = entrada.trim();
+  if (ehEmail(t)) return t.toLowerCase();
+  const hex = [...new TextEncoder().encode(t)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex}@${DOMINIO_USUARIO}`;
+}
+
+export async function entrar(usuario, senha, manterConectado = false) {
+  const email = loginParaEmail(usuario);
   if (modo === "demo") {
-    if (email.trim().toLowerCase() !== LOGIN_DEMO.email || senha !== LOGIN_DEMO.senha) {
+    if (email !== LOGIN_DEMO.email || senha !== LOGIN_DEMO.senha) {
       const e = new Error("login"); e.code = "auth/invalid-credential"; throw e;
     }
     usuarioDemo = { email: LOGIN_DEMO.email };
@@ -178,7 +194,7 @@ export async function entrar(email, senha, manterConectado = false) {
   const { auth, a } = await carregarFirebase();
   // Por padrão a sessão acaba ao fechar o navegador; "manter conectado" só no aparelho de Kau
   await auth.setPersistence(a, manterConectado ? auth.browserLocalPersistence : auth.browserSessionPersistence);
-  await auth.signInWithEmailAndPassword(a, email.trim(), senha);
+  await auth.signInWithEmailAndPassword(a, email, senha);
 }
 
 export async function sair() {
@@ -202,7 +218,7 @@ export async function redefinirSenha(email) {
 export function mensagemErro(err) {
   const c = (err && err.code) || "";
   if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found") || c.includes("invalid-email"))
-    return "E-mail ou senha incorretos. Confira e tente de novo.";
+    return "Usuário ou senha incorretos. Confira e tente de novo.";
   if (c.includes("too-many-requests")) return "Muitas tentativas. Espere alguns minutos e tente de novo.";
   if (c.includes("network")) return "Sem conexão. Verifique sua internet e tente de novo.";
   if (c.includes("permission-denied")) return "Esta conta não tem permissão para editar a agenda.";
