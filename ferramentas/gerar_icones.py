@@ -1,6 +1,6 @@
 import math, os, sys
 
-OUT = sys.argv[1]
+OUT = sys.argv[1] if len(sys.argv) > 1 else "../assets/icones"
 CAFE, CACAU, PESSEGO, LARANJA, BRASA, CREME = "#441400", "#6C472C", "#FDBC7C", "#FF7C00", "#FE6D04", "#FFF4E8"
 
 def f(v): return f"{v:.2f}".rstrip("0").rstrip(".")
@@ -104,7 +104,20 @@ def crochet():
     return svg(f'<defs>{CLIP}</defs><g clip-path="url(#c)">{BG}{SHOULDERS}{NECK}{base}{"".join(curls)}{face}{fringe}</g>',
                "Crochet Braids")
 
-files = {"box-braids.svg": box(), "nago.svg": nago(), "trancas-tiara.svg": tiara(), "crochet-braids.svg": crochet()}
+
+# ---------- Ilustração do topo do site: tranças longas balançando
+def hero():
+    def s_curve(x, sway, n=40):
+        pts = curve((x, -10), (x + sway, 120), (x, 240), n // 2)
+        return pts + curve((x, 240), (x - sway, 360), (x + sway * 0.4, 500), n // 2)[1:]
+    partes = [f'<path d="M60 70 C40 -20 330 -30 350 90 C370 200 400 300 330 400 C260 490 90 470 60 370 C30 280 80 190 60 70 Z" fill="{PESSEGO}"/>']
+    for i, (x, sway) in enumerate([(120, 18), (175, -16), (230, 20), (285, -14)]):
+        cor, linha = (LARANJA, CAFE) if i == 1 else (CAFE, PESSEGO)
+        partes.append(braid_along(s_curve(x, sway), w=30, step=20, fill=cor, line=linha, lw=3.2))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" aria-hidden="true">\n'
+            + "\n".join(partes) + "\n</svg>\n")
+
+files = {"hero-trancas.svg": hero(), "box-braids.svg": box(), "nago.svg": nago(), "trancas-tiara.svg": tiara(), "crochet-braids.svg": crochet()}
 for name, content in files.items():
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
         fh.write(content)

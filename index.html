@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kau na sua cabeça · Tranças com atitude</title>
+  <meta name="description" content="Box braids, nagô, tranças tiara e crochet braids feitos pela Kau. Veja os estilos e agende seu horário online.">
+  <meta name="theme-color" content="#FF7C00">
+  <link rel="icon" href="assets/icones/box-braids.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=League+Spartan:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- MENU FIXO -->
+  <header class="topo">
+    <div class="topo__barra container">
+      <a class="marca" href="#inicio" aria-label="Kau na sua cabeça, início">KAU <span>NA SUA CABEÇA</span></a>
+
+      <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-botao__icone" aria-hidden="true"></span>
+        <span class="menu-botao__texto">Menu</span>
+      </button>
+
+      <nav id="menu" class="menu" aria-label="Principal">
+        <ul>
+          <li><a href="#estilos">Estilos e preços</a></li>
+          <li><a href="#galeria">Galeria</a></li>
+          <li><a href="#antes-de-vir">Antes de vir</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+        </ul>
+        <a class="botao botao--laranja menu__agendar" href="#agendamento">Agendar trança</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- 1. INÍCIO -->
+    <section id="inicio" class="hero">
+      <div class="hero__fundo" aria-hidden="true"></div>
+      <div class="container hero__grade">
+        <div class="hero__texto">
+          <p class="hero__perfil">@kau_nasuacabeca</p>
+          <h1>Tranças com atitude</h1>
+          <p class="destaque">Box braids, nagô, tiara e crochet feitos pela Kau, com hora marcada no horário que ela tem livre.</p>
+          <div class="hero__acoes">
+            <a class="botao botao--cafe" href="#agendamento">Agendar trança</a>
+            <a class="botao botao--contorno js-whatsapp" href="#" hidden>Já sou cliente · WhatsApp</a>
+          </div>
+        </div>
+        <div class="hero__arte">
+          <img src="assets/icones/hero-trancas.svg" alt="" width="400" height="480">
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ESTILOS E PREÇOS -->
+    <section id="estilos" class="secao">
+      <div class="container">
+        <h2>Estilos e preços</h2>
+        <p class="secao__intro">Escolha o seu estilo. O preço final depende do tamanho e da espessura das tranças.</p>
+        <ul class="estilos" id="lista-estilos"><!-- preenchido pelo js/site.js --></ul>
+      </div>
+    </section>
+
+    <!-- 3. GALERIA -->
+    <section id="galeria" class="secao secao--pessego">
+      <div class="container">
+        <h2>Trabalhos da Kau</h2>
+        <div id="galeria-grade" class="galeria"></div>
+        <div id="galeria-vazia" class="galeria-vazia">
+          <p>As fotos dos trabalhos estão no Instagram. Arrasta pro lado lá!</p>
+          <a class="link" id="link-instagram" href="https://instagram.com/kau_nasuacabeca" target="_blank" rel="noopener">Ver no Instagram @kau_nasuacabeca</a>
+        </div>
+      </div>
+      <dialog class="lightbox" id="lightbox" aria-label="Foto ampliada">
+        <img id="lightbox-img" src="" alt="">
+        <p id="lightbox-legenda"></p>
+        <button type="button" class="botao botao--cafe" id="lightbox-fechar">Fechar</button>
+      </dialog>
+    </section>
+
+    <!-- 4. ANTES DE VIR -->
+    <section id="antes-de-vir" class="secao">
+      <div class="container">
+        <h2>Antes de vir</h2>
+        <ol class="passos-preparo">
+          <li><strong>Cabelo lavado e seco</strong><span>Chegue com o cabelo limpo, seco e desembaraçado. Sem creme pesado.</span></li>
+          <li><strong>Reserve o dia</strong><span>O tempo médio é de 4 a 6 horas, depende do estilo e do tamanho.</span></li>
+          <li><strong>Venha preparada</strong><span>Traga água, um lanche e algo para se distrair: fone, livro, carregador.</span></li>
+          <li><strong>Imprevisto?</strong><span>Remarque ou cancele pelo link do e-mail de confirmação, com antecedência.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. AGENDAMENTO -->
+    <section id="agendamento" class="secao secao--creme-escuro">
+      <div class="container">
+        <h2>Agende sua trança</h2>
+
+        <ol class="etapas" aria-label="Etapas do agendamento">
+          <li data-etapa="1" aria-current="step"><span>1</span> Serviço</li>
+          <li data-etapa="2"><span>2</span> Data</li>
+          <li data-etapa="3"><span>3</span> Dados</li>
+        </ol>
+
+        <!-- Etapa 1 -->
+        <form id="form-servico" class="etapa-servico">
+          <fieldset>
+            <legend>Qual trança você quer?</legend>
+            <div class="opcoes" id="opcoes-servico"><!-- preenchido pelo js --></div>
+          </fieldset>
+          <p class="erro" id="erro-servico" role="alert" hidden>✕ Escolha um estilo de trança para ver os horários.</p>
+          <button type="submit" class="botao botao--laranja">Ver horários disponíveis</button>
+        </form>
+
+        <!-- Etapas 2 e 3 (agenda do Cal.com) -->
+        <div id="etapa-agenda" class="etapa-agenda" hidden>
+          <div class="resumo">
+            <img id="resumo-icone" src="" alt="" width="56" height="56">
+            <p><span class="resumo__rotulo">Serviço escolhido</span>
+              <strong id="resumo-nome"></strong>
+              <span id="resumo-detalhe" class="legenda"></span></p>
+            <button type="button" class="botao botao--contorno botao--pequeno" id="voltar-servico">‹ Trocar estilo</button>
+          </div>
+          <p class="legenda">Os horários abaixo são os que a Kau tem livres. Dias ocupados ficam desativados.</p>
+          <div id="cal-agenda" class="cal-agenda"></div>
+          <div id="cal-indisponivel" class="aviso" hidden>
+            <p><strong>A agenda online está sendo configurada.</strong> Enquanto isso, chame a Kau no WhatsApp para marcar.</p>
+            <a class="botao botao--laranja js-whatsapp" href="#" hidden>Agendar pelo WhatsApp</a>
+          </div>
+        </div>
+
+        <div id="agendado" class="sucesso" role="status" hidden>
+          <p><strong>✓ Horário reservado!</strong> <span id="agendado-detalhe"></span> A confirmação vai chegar no seu e-mail, com o link para remarcar ou cancelar.</p>
+        </div>
+
+        <p class="atalho-whatsapp js-whatsapp-bloco" hidden>Já é cliente? <a class="link js-whatsapp" href="#">Fale direto com a Kau no WhatsApp</a></p>
+      </div>
+    </section>
+
+    <!-- 6. DÚVIDAS -->
+    <section id="duvidas" class="secao">
+      <div class="container container--estreito">
+        <h2>Dúvidas</h2>
+        <div class="faq">
+          <details>
+            <summary>Quanto tempo a trança dura?</summary>
+            <p>Em média de 4 a 8 semanas, dependendo do estilo e dos cuidados. Nagô costuma durar menos que box braids. Ficar mais tempo pode quebrar o fio na raiz.</p>
+          </details>
+          <details>
+            <summary>Como lavar o cabelo trançado?</summary>
+            <p>Lave o couro cabeludo com shampoo diluído, massageando com a ponta dos dedos entre as tranças. Enxágue bem e seque totalmente, com toalha e secador em temperatura baixa, para não ficar cheiro de umidade.</p>
+          </details>
+          <details>
+            <summary>Vocês fazem manutenção?</summary>
+            <p>Sim. A manutenção refaz as tranças da frente e das laterais, que crescem mais rápido. Fale com a Kau no WhatsApp para ver o valor e o horário.</p>
+          </details>
+          <details>
+            <summary>O jumbo (cabelo sintético) está incluso?</summary>
+            <p>Confirme com a Kau na hora de agendar: ela informa a quantidade e a cor de jumbo para o estilo que você escolheu.</p>
+          </details>
+          <details>
+            <summary>Como remarco ou cancelo?</summary>
+            <p>Use o link "Remarcar" ou "Cancelar" do e-mail de confirmação. O horário volta a ficar livre na agenda para outra cliente.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="rodape">
+    <div class="container rodape__grade">
+      <div>
+        <p class="rodape__marca">KAU NA SUA CABEÇA</p>
+        <p>Tranças com atitude.</p>
+      </div>
+      <ul class="rodape__links">
+        <li><a href="https://instagram.com/kau_nasuacabeca" target="_blank" rel="noopener">Instagram @kau_nasuacabeca</a></li>
+        <li class="js-whatsapp-bloco" hidden><a class="js-whatsapp" href="#">WhatsApp</a></li>
+        <li id="rodape-endereco" hidden></li>
+        <li>Horários conforme a agenda online</li>
+      </ul>
+    </div>
+    <p class="container rodape__copy">© <span id="ano"></span> Kau na sua cabeça</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
