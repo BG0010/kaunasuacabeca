@@ -1,7 +1,7 @@
 /* Admin da agenda: login de Kau e edição dos dias/horários disponíveis */
 import {
   modo, aoMudarLogin, entrar, sair, redefinirSenha, mensagemErro,
-  ouvirDias, salvarDia, hoje, somarDias, deTexto, ordenarHorarios,
+  ouvirDias, salvarDia, hoje, somarDias, deTexto, ordenarHorarios, horaValida,
 } from "./dados.js";
 import { criarCalendario, dataPorExtenso, dataCurta } from "./calendario.js";
 
@@ -49,7 +49,7 @@ $("#form-login").addEventListener("submit", async (ev) => {
   botao.disabled = true;
   botao.textContent = "Entrando…";
   try {
-    await entrar(email, senha);
+    await entrar(email, senha, $("#login-manter").checked);
     $("#login-senha").value = "";
   } catch (e) {
     erro.textContent = "✕ " + mensagemErro(e);
@@ -184,8 +184,13 @@ async function gravar(s, horarios, mensagem) {
 function adicionarHora(hora) {
   const erro = $("#erro-hora");
   const hs = horariosDe(diaSel);
-  if (!/^\d{2}:\d{2}$/.test(hora)) {
+  if (!horaValida(hora)) {
     erro.textContent = "✕ Escolha um horário válido, ex.: 09:30.";
+    erro.hidden = false;
+    return;
+  }
+  if (hs.length >= 12) {
+    erro.textContent = "✕ Máximo de 12 horários por dia.";
     erro.hidden = false;
     return;
   }

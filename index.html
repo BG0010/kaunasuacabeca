@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/antiframe.js"></script>
   <title>Kau na sua cabeça · Tranças com atitude</title>
   <meta name="description" content="Box braids, nagô, tranças tiara e crochet braids feitos por Kau. Veja os estilos e agende seu horário online.">
   <meta name="theme-color" content="#FF7C00">
@@ -175,7 +178,7 @@
 
             <div class="campo">
               <label for="cliente-nome">Seu nome</label>
-              <input id="cliente-nome" name="nome" type="text" autocomplete="name" required aria-describedby="erro-nome">
+              <input id="cliente-nome" name="nome" type="text" autocomplete="name" maxlength="80" required aria-describedby="erro-nome">
               <p class="campo__erro" id="erro-nome" hidden>✕ Escreva seu nome para Kau saber quem está agendando.</p>
             </div>
 
@@ -189,7 +192,7 @@
 
             <div class="campo">
               <label for="cliente-obs">Observações <span class="legenda">(opcional)</span></label>
-              <textarea id="cliente-obs" name="obs" rows="3" placeholder="Ex.: comprimento, espessura, cor do jumbo"></textarea>
+              <textarea id="cliente-obs" name="obs" rows="3" maxlength="500" placeholder="Ex.: comprimento, espessura, cor do jumbo"></textarea>
             </div>
 
             <p class="legenda js-aviso-orcamento"></p>

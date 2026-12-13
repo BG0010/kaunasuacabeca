@@ -18,7 +18,9 @@ const CHAVE_DEMO = "kau-agenda-demo";
 const LOGIN_DEMO = { email: "admin@demo.com", senha: "demo123" };
 
 const cfg = (window.KAU && window.KAU.firebase) || {};
-const pedeDemo = new URLSearchParams(location.search).has("demo");
+// O modo demonstração só existe no computador de desenvolvimento, nunca no site publicado
+const ambienteLocal = ["localhost", "127.0.0.1"].includes(location.hostname) || location.protocol === "file:";
+const pedeDemo = ambienteLocal && new URLSearchParams(location.search).has("demo");
 export const modo = pedeDemo ? "demo" : cfg.apiKey && cfg.projectId ? "firebase" : "desligado";
 
 /* ---------- Datas (sempre no fuso local) ---------- */
@@ -35,6 +37,21 @@ export const somarDias = (s, n) => {
   return paraTexto(d);
 };
 export const ordenarHorarios = (hs) => [...hs].sort((a, b) => a.hora.localeCompare(b.hora));
+
+/* ---------- Validação (2ª camada além das regras do Firestore) ---------- */
+const RE_DIA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const RE_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const horaValida = (h) => typeof h === "string" && RE_HORA.test(h);
+
+/** Só deixa passar dias e horários no formato esperado: nada vindo do banco vira HTML sem checagem. */
+function limparDia(id, d) {
+  if (!RE_DIA.test(id) || !d || !Array.isArray(d.horarios)) return null;
+  const horarios = d.horarios
+    .filter((h) => h && horaValida(h.hora) && typeof h.reservado === "boolean")
+    .slice(0, 12)
+    .map((h) => ({ hora: h.hora, reservado: h.reservado }));
+  return { data: id, horarios };
+}
 
 /* ---------- Firebase (carregado só se configurado) ---------- */
 let fb = null;
@@ -85,7 +102,10 @@ export async function ouvirDias(de, ate, callback, aoErro) {
     const enviar = () => {
       const todos = lerDemo();
       const mapa = {};
-      Object.keys(todos).filter((k) => k >= de && k <= ate).forEach((k) => (mapa[k] = todos[k]));
+      Object.keys(todos).filter((k) => k >= de && k <= ate).forEach((k) => {
+        const dia = limparDia(k, todos[k]);
+        if (dia) mapa[k] = dia;
+      });
       callback(mapa);
     };
     ouvintesDemo.add(enviar);
@@ -99,7 +119,10 @@ export async function ouvirDias(de, ate, callback, aoErro) {
     q,
     (snap) => {
       const mapa = {};
-      snap.forEach((d) => (mapa[d.id] = d.data()));
+      snap.forEach((d) => {
+        const dia = limparDia(d.id, d.data());
+        if (dia) mapa[d.id] = dia;
+      });
       callback(mapa);
     },
     (err) => aoErro && aoErro(err)
@@ -108,6 +131,9 @@ export async function ouvirDias(de, ate, callback, aoErro) {
 
 /** Salva os horários de um dia (lista vazia apaga o dia). Só funciona logado como admin. */
 export async function salvarDia(data, horarios) {
+  if (!RE_DIA.test(data)) throw Object.assign(new Error("data"), { code: "invalid-argument" });
+  if (horarios.length > 12 || !horarios.every((h) => horaValida(h.hora)))
+    throw Object.assign(new Error("horario"), { code: "invalid-argument" });
   const lista = ordenarHorarios(horarios).map((h) => ({ hora: h.hora, reservado: !!h.reservado }));
   if (modo === "demo") {
     const todos = lerDemo();
@@ -138,7 +164,7 @@ export async function aoMudarLogin(callback) {
   auth.onAuthStateChanged(a, callback);
 }
 
-export async function entrar(email, senha) {
+export async function entrar(email, senha, manterConectado = false) {
   if (modo === "demo") {
     if (email.trim().toLowerCase() !== LOGIN_DEMO.email || senha !== LOGIN_DEMO.senha) {
       const e = new Error("login"); e.code = "auth/invalid-credential"; throw e;
@@ -150,7 +176,8 @@ export async function entrar(email, senha) {
   }
   if (modo !== "firebase") throw new Error("agenda-desligada");
   const { auth, a } = await carregarFirebase();
-  await auth.setPersistence(a, auth.browserLocalPersistence);
+  // Por padrão a sessão acaba ao fechar o navegador; "manter conectado" só no aparelho de Kau
+  await auth.setPersistence(a, manterConectado ? auth.browserLocalPersistence : auth.browserSessionPersistence);
   await auth.signInWithEmailAndPassword(a, email.trim(), senha);
 }
 
@@ -179,5 +206,6 @@ export function mensagemErro(err) {
   if (c.includes("too-many-requests")) return "Muitas tentativas. Espere alguns minutos e tente de novo.";
   if (c.includes("network")) return "Sem conexão. Verifique sua internet e tente de novo.";
   if (c.includes("permission-denied")) return "Esta conta não tem permissão para editar a agenda.";
+  if (c.includes("invalid-argument")) return "Horário inválido: use o formato 09:30 e no máximo 12 horários por dia.";
   return "Não foi possível concluir. Verifique sua conexão e tente de novo.";
 }

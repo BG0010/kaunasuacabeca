@@ -1,8 +1,10 @@
 rules_version = '2';
 
 // Regras do banco da agenda (copie e cole em Firebase > Firestore > Regras).
-// TROQUE "COLE_AQUI_O_UID_DO_ADMIN" pelo UID da conta de Kau
+// Na função ehAdmin, troque COLE_AQUI_O_UID_DO_ADMIN pelo UID da conta de Kau
 // (Firebase > Authentication > Usuários > coluna "UID do usuário").
+//
+// Testadas no emulador oficial: veja ferramentas/testes-seguranca/.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -10,15 +12,42 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == "COLE_AQUI_O_UID_DO_ADMIN";
     }
 
-    // Cada documento é um dia: id "AAAA-MM-DD", { data, horarios: [{hora, reservado}] }
+    // Um horário: { hora: "HH:MM" (00:00 a 23:59), reservado: true/false } e nada mais
+    function horarioValido(h) {
+      return h is map
+        && h.keys().hasOnly(["hora", "reservado"])
+        && h.keys().hasAll(["hora", "reservado"])
+        && h.hora is string
+        && h.hora.matches("^([01][0-9]|2[0-3]):[0-5][0-9]$")
+        && h.reservado is bool;
+    }
+
+    // Regras não têm laço: valida cada posição até o máximo de 12 horários por dia
+    function listaValida(l) {
+      return l is list && l.size() >= 1 && l.size() <= 12
+        && horarioValido(l[0])
+        && (l.size() < 2  || horarioValido(l[1]))
+        && (l.size() < 3  || horarioValido(l[2]))
+        && (l.size() < 4  || horarioValido(l[3]))
+        && (l.size() < 5  || horarioValido(l[4]))
+        && (l.size() < 6  || horarioValido(l[5]))
+        && (l.size() < 7  || horarioValido(l[6]))
+        && (l.size() < 8  || horarioValido(l[7]))
+        && (l.size() < 9  || horarioValido(l[8]))
+        && (l.size() < 10 || horarioValido(l[9]))
+        && (l.size() < 11 || horarioValido(l[10]))
+        && (l.size() < 12 || horarioValido(l[11]));
+    }
+
+    // Cada documento é um dia: id "AAAA-MM-DD" = campo data; só dias e horários, sem dados de clientes
     match /disponibilidade/{dia} {
-      allow read: if true;                       // as clientes veem os horários
+      allow get, list: if true;                       // as clientes veem os horários
       allow delete: if ehAdmin();
       allow create, update: if ehAdmin()
+        && dia.matches("^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
         && request.resource.data.keys().hasOnly(["data", "horarios"])
         && request.resource.data.data == dia
-        && request.resource.data.horarios is list
-        && request.resource.data.horarios.size() <= 24;
+        && listaValida(request.resource.data.horarios);
     }
 
     // Todo o resto fica fechado

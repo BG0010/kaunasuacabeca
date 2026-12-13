@@ -8,6 +8,10 @@ import { criarCalendario, dataPorExtenso } from "./calendario.js";
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const porId = (id) => C.estilos.find((e) => e.id === id);
+  // Escapa texto antes de ir para HTML (config ou qualquer dado externo)
+  const esc = (v) => String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
   const reais = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
   const precoTexto = (e) => {
@@ -80,12 +84,12 @@ import { criarCalendario, dataPorExtenso } from "./calendario.js";
     .map(
       (e) => `
       <li class="estilo">
-        <img src="${e.icone}" alt="" width="96" height="96">
-        <h3>${e.nome}</h3>
-        <p>${e.descricao}</p>
-        <p class="legenda">Duração aproximada: ${e.duracao}</p>
-        <p class="preco">${precoTexto(e)}</p>
-        <a class="botao botao--laranja" href="#agendamento" data-agendar="${e.id}" aria-label="Agendar ${e.nome}">Agendar este estilo</a>
+        <img src="${esc(e.icone)}" alt="" width="96" height="96">
+        <h3>${esc(e.nome)}</h3>
+        <p>${esc(e.descricao)}</p>
+        <p class="legenda">Duração aproximada: ${esc(e.duracao)}</p>
+        <p class="preco">${esc(precoTexto(e))}</p>
+        <a class="botao botao--laranja" href="#agendamento" data-agendar="${esc(e.id)}" aria-label="Agendar ${esc(e.nome)}">Agendar este estilo</a>
       </li>`
     )
     .join("");
@@ -101,9 +105,9 @@ import { criarCalendario, dataPorExtenso } from "./calendario.js";
     trilho.innerHTML = C.galeria
       .map(
         (f, i) => `<figure class="resultado" aria-roledescription="slide" aria-label="${i + 1} de ${total}">
-          <button type="button" data-foto="${i}" aria-label="Ampliar foto: ${f.alt}">
-            <img src="${f.src}" alt="${f.alt}" loading="${i < 4 ? "eager" : "lazy"}" width="600" height="800"></button>
-          ${f.estilo ? `<figcaption>${f.estilo}</figcaption>` : ""}
+          <button type="button" data-foto="${i}" aria-label="Ampliar foto: ${esc(f.alt)}">
+            <img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="${i < 4 ? "eager" : "lazy"}" width="600" height="800"></button>
+          ${f.estilo ? `<figcaption>${esc(f.estilo)}</figcaption>` : ""}
         </figure>`
       )
       .join("");
@@ -219,11 +223,11 @@ import { criarCalendario, dataPorExtenso } from "./calendario.js";
     .map(
       (e) => `
       <div class="opcao">
-        <input type="radio" name="servico" id="s-${e.id}" value="${e.id}">
-        <label for="s-${e.id}">
-          <img src="${e.icone}" alt="" width="104" height="104">
-          <span class="nome">${e.nome}</span>
-          <span class="legenda">${e.duracao}</span>
+        <input type="radio" name="servico" id="s-${esc(e.id)}" value="${esc(e.id)}">
+        <label for="s-${esc(e.id)}">
+          <img src="${esc(e.icone)}" alt="" width="104" height="104">
+          <span class="nome">${esc(e.nome)}</span>
+          <span class="legenda">${esc(e.duracao)}</span>
         </label>
       </div>`
     )

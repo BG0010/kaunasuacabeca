@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="protegido">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/antiframe.js"></script>
   <meta name="robots" content="noindex, nofollow">
   <title>Admin · Agenda · Kau na sua cabeça</title>
   <meta name="theme-color" content="#441400">
@@ -33,12 +36,14 @@
       <form id="form-login" novalidate>
         <div class="campo">
           <label for="login-email">E-mail</label>
-          <input id="login-email" type="email" autocomplete="username" required>
+          <input id="login-email" type="email" autocomplete="username" maxlength="254" required>
         </div>
         <div class="campo">
           <label for="login-senha">Senha</label>
-          <input id="login-senha" type="password" autocomplete="current-password" required>
+          <input id="login-senha" type="password" autocomplete="current-password" maxlength="128" required>
         </div>
+        <label class="manter"><input type="checkbox" id="login-manter"> Manter conectado neste aparelho</label>
+        <p class="legenda manter__dica">Só marque no seu celular ou computador pessoal.</p>
         <p class="campo__erro" id="login-erro" role="alert" hidden></p>
         <button type="submit" class="botao botao--laranja" id="login-botao">Entrar</button>
         <button type="button" class="link botao-link" id="esqueci">Esqueci minha senha</button>

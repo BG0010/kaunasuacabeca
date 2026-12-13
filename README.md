@@ -26,20 +26,44 @@ ferramentas/            gerar_icones.py, que gera os SVGs de novo
 - **Kau** entra em `admin.html` com e-mail e senha, toca nos dias e coloca os horários disponíveis. Quando confirma uma cliente, marca o horário como **Reservado** e ele some para as outras.
 - O banco guarda **só** dias e horários. Nenhum dado de cliente fica salvo.
 
-Para testar sem configurar nada, use o modo demonstração: `index.html?demo` e `admin.html?demo`
-(login `admin@demo.com` / `demo123`). Os dados de demonstração ficam só no navegador.
+Para testar sem configurar nada, use o modo demonstração no computador (`localhost`): `index.html?demo` e `admin.html?demo`
+(login `admin@demo.com` / `demo123`). Os dados ficam só no navegador, e no site publicado o modo demonstração não existe.
 
 ### Configurar a agenda (Firebase, grátis, uma vez só)
 
 1. Acesse https://console.firebase.google.com, faça login com a conta Google de Kau e clique em **Criar projeto** (ex.: `kaunasuacabeca`). O Google Analytics pode ficar desligado.
 2. **Authentication** › Começar › **E-mail/senha** › Ativar. Em **Usuários** › Adicionar usuário, crie o login de Kau (e-mail e senha) e copie o **UID** que aparece.
 3. **Firestore Database** › Criar banco de dados › modo de **produção** › região `southamerica-east1` (São Paulo).
-4. Em Firestore › **Regras**, cole o conteúdo de `firestore.rules`, troque `COLE_AQUI_O_UID_DO_ADMIN` pelo UID do passo 2 e clique em **Publicar**.
+4. Em Firestore › **Regras**, cole o conteúdo de `firestore.rules`, troque `COLE_AQUI_O_UID_DO_ADMIN` (na função `ehAdmin`) pelo UID do passo 2 e clique em **Publicar**.
 5. Em ⚙️ Configurações do projeto › Seus apps › ícone **Web** (`</>`), registre o app e copie o objeto `firebaseConfig`.
 6. Cole os valores no bloco `firebase` de `js/config.js` (apiKey, authDomain, projectId, appId).
 7. Quando o site estiver no ar, em Authentication › Configurações › **Domínios autorizados**, adicione `bg0010.github.io`.
 
 > A `apiKey` do Firebase não é secreta: ela só identifica o projeto. Quem protege a agenda são as regras do passo 4, que só deixam a conta de Kau editar.
+
+### Segurança (fazer junto com a configuração)
+
+**No painel do Firebase** (não dá para fazer pelo código):
+
+1. Em Authentication › Configurações › **Ações do usuário**, desmarque **"Ativar criação (inscrição)"**. Assim ninguém cria conta pela API, só você no painel.
+2. Em Authentication › Configurações › **Política de senha**, exija no mínimo 12 caracteres. Use uma senha forte e única para Kau, que não seja usada em outro lugar.
+3. Em Authentication › Configurações, confira se a **proteção contra enumeração de e-mail** está ativada.
+4. Em Authentication › Configurações › **Domínios autorizados**, deixe só `localhost` e `bg0010.github.io`. Remova os outros que não usar.
+5. No Google Cloud Console › APIs e serviços › **Credenciais**, abra a chave de API do projeto:
+   - Em Restrições de aplicativo, escolha **Referenciadores HTTP** e adicione `https://bg0010.github.io/*` e `http://localhost:*/*`.
+   - Em Restrições de API, permita só **Identity Toolkit API**, **Token Service API** e **Cloud Firestore API**.
+6. Em ⚙️ › Uso e faturamento, mantenha o plano **Spark (grátis)**. Sem cartão cadastrado, não existe risco de cobrança.
+
+**Na conta do GitHub:** ative a **verificação em duas etapas** (Settings › Password and authentication). Quem entra nessa conta consegue mudar o site.
+
+**O que o código já faz:**
+- **Regras do banco:** só a conta de Kau grava, e cada horário é validado (formato `HH:MM`, máximo de 12 por dia, sem campos extras). O teste de ataques está em `ferramentas/testes-seguranca` (19/19).
+- **Nenhum dado de cliente é salvo:** nome e observações vão só no texto do WhatsApp.
+- **Validação dupla:** o que vem do banco é validado de novo antes de aparecer na tela, e o que vem da configuração é escapado antes de virar HTML.
+- **Política de Segurança de Conteúdo (CSP):** a página só carrega código do próprio site e do Firebase, então scripts injetados não rodam.
+- **Proteção contra clickjacking:** o admin fica invisível se outro site tentar abri-lo dentro de uma moldura (iframe).
+- **Login do admin:** a sessão acaba ao fechar o navegador, a não ser que Kau marque "Manter conectado". A página não aparece no Google (`noindex`).
+- **Fotos:** publicadas sem metadados (EXIF/GPS). As originais (`Clientes/`, `IMG/`) e a identidade visual (`Visual/`) ficam fora do repositório.
 
 ## Testar no computador
 
