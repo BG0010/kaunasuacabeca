@@ -1,6 +1,6 @@
 # Kau na sua cabeça
 
-Site da [@kau_nasuacabeca](https://instagram.com/kau_nasuacabeca), com tranças, estilos, preços e agendamento online.
+Site da [@kaunasuacabeca](https://www.instagram.com/kaunasuacabeca/), com tranças, estilos, preços e agendamento online.
 
 Site estático e responsivo (HTML, CSS e JS puros, sem build), feito para o GitHub Pages.
 
@@ -17,10 +17,10 @@ ferramentas/            gerar_icones.py, que gera os SVGs de novo
 
 ## Agendamento (Cal.com)
 
-1. A Kau cria uma conta grátis em https://cal.com e define a disponibilidade dela.
+1. Conta no Cal.com: https://cal.com/kaunasuacabeca, com a disponibilidade definida.
 2. Cria um tipo de evento por estilo, com a duração de cada um, usando estes slugs:
    `box-braids`, `nago`, `trancas-tiara`, `crochet-braids`.
-3. Em `js/config.js`, preencha `calUsuario` com o usuário dela.
+3. O usuário fica em `calUsuario`, no arquivo `js/config.js`.
 
 Enquanto `calUsuario` estiver vazio, o site mostra um aviso e o botão do WhatsApp no lugar da agenda.
 

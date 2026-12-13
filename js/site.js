@@ -64,7 +64,7 @@
 
   /* ---------- Instagram / endereço ---------- */
   if (C.instagram) {
-    const url = `https://instagram.com/${C.instagram}`;
+    const url = `https://www.instagram.com/${C.instagram}/`;
     $$('a[href*="instagram.com"]').forEach((a) => (a.href = url));
   }
   if (C.endereco) {
@@ -135,6 +135,50 @@
     window.addEventListener("resize", atualizar);
     atualizar();
 
+    /* Passa sozinho: pausa no mouse, no foco, no toque, fora da tela e com "reduzir movimento" */
+    const INTERVALO = 4500;
+    const botaoPausa = $("#carrossel-pausa");
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pausadoPeloUsuario = reduzir;
+    let emUso = false;
+    let visivel = false;
+    let timer = null;
+
+    function avancar() {
+      if (trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 2) {
+        trilho.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        trilho.scrollBy({ left: passo(), behavior: "smooth" });
+      }
+    }
+    function sincronizar() {
+      const rodar = !pausadoPeloUsuario && !emUso && visivel && !document.hidden;
+      if (rodar && !timer) timer = setInterval(avancar, INTERVALO);
+      if (!rodar && timer) { clearInterval(timer); timer = null; }
+      botaoPausa.setAttribute("aria-pressed", String(pausadoPeloUsuario));
+      $(".carrossel__pausa-texto", botaoPausa).textContent = pausadoPeloUsuario ? "Reproduzir" : "Pausar";
+      botaoPausa.classList.toggle("pausado", pausadoPeloUsuario);
+    }
+    botaoPausa.addEventListener("click", () => { pausadoPeloUsuario = !pausadoPeloUsuario; sincronizar(); });
+    const carrossel = $("#carrossel");
+    carrossel.addEventListener("mouseenter", () => { emUso = true; sincronizar(); });
+    carrossel.addEventListener("mouseleave", () => { emUso = false; sincronizar(); });
+    carrossel.addEventListener("focusin", (ev) => { if (ev.target !== botaoPausa) { emUso = true; sincronizar(); } });
+    carrossel.addEventListener("focusout", () => { emUso = false; sincronizar(); });
+    let toque;
+    trilho.addEventListener("touchstart", () => {
+      emUso = true; sincronizar(); clearTimeout(toque);
+      toque = setTimeout(() => { emUso = false; sincronizar(); }, 8000); // volta a passar 8s depois do toque
+    }, { passive: true });
+    [ant, prox].forEach((b) => b.addEventListener("click", () => { pausadoPeloUsuario = true; sincronizar(); }));
+    document.addEventListener("visibilitychange", sincronizar);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { visivel = e.isIntersecting; sincronizar(); }, { threshold: 0.4 }).observe(carrossel);
+    } else {
+      visivel = true;
+    }
+    sincronizar();
+
     // Foto ampliada, com anterior/próxima
     const dlg = $("#lightbox");
     let atual = 0;
@@ -151,7 +195,9 @@
       mostrar(Number(b.dataset.foto));
       dlg.showModal();
       $("#lightbox-fechar").focus();
+      emUso = true; sincronizar(); // não passa enquanto a foto ampliada está aberta
     });
+    dlg.addEventListener("close", () => { emUso = false; sincronizar(); });
     $("#lightbox-ant").addEventListener("click", () => mostrar(atual - 1));
     $("#lightbox-prox").addEventListener("click", () => mostrar(atual + 1));
     $("#lightbox-fechar").addEventListener("click", () => dlg.close());
@@ -214,6 +260,7 @@
     etapaAgenda.hidden = true;
     form.hidden = false;
     $("#cal-agenda").innerHTML = "";
+    clearTimeout(esperaAgenda);
     marcarEtapa(1);
     const marcado = $('input[name="servico"]:checked', form);
     (marcado || $('input[name="servico"]', form)).focus();
@@ -247,6 +294,9 @@
     }
     $("#cal-indisponivel").hidden = true;
     montarCal(alvo, estilo);
+    // Se a agenda não carregar em 15s (sem internet, link errado), mostra o WhatsApp
+    clearTimeout(esperaAgenda);
+    esperaAgenda = setTimeout(() => falhaAgenda(alvo), 15000);
   }
 
   // Loader oficial do embed do Cal.com
@@ -278,6 +328,13 @@
     })(window, "https://app.cal.com/embed/embed.js", "init");
   }
 
+  let esperaAgenda;
+  function falhaAgenda(alvo) {
+    clearTimeout(esperaAgenda);
+    alvo.innerHTML = "";
+    $("#cal-indisponivel").hidden = false;
+  }
+
   const iniciados = new Set();
   let contador = 0;
 
@@ -303,7 +360,8 @@
       const sucesso = (e) => agendado(estilo, e && e.detail && e.detail.data);
       api("on", { action: "bookingSuccessfulV2", callback: sucesso });
       api("on", { action: "bookingSuccessful", callback: sucesso });
-      api("on", { action: "linkFailed", callback: () => { alvo.innerHTML = ""; $("#cal-indisponivel").hidden = false; } });
+      api("on", { action: "linkFailed", callback: () => falhaAgenda(alvo) });
+      api("on", { action: "linkReady", callback: () => clearTimeout(esperaAgenda) });
       iniciados.add(ns);
     }
     window.Cal.ns[ns]("inline", {

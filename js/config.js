@@ -3,13 +3,13 @@
  * Campo vazio ("") = o site mostra um aviso ou esconde aquela parte até ser preenchido.
  */
 window.KAU = {
-  // Cal.com: usuário da Kau (o que vem depois de cal.com/ no link da agenda dela)
-  calUsuario: "",
+  // Cal.com: usuário (o que vem depois de cal.com/ no link da agenda)
+  calUsuario: "kaunasuacabeca",
 
   // WhatsApp com DDI + DDD + número, só dígitos. Ex.: "5511912345678"
-  whatsapp: "",
+  whatsapp: "5511925238567",
 
-  instagram: "kau_nasuacabeca",
+  instagram: "kaunasuacabeca",
 
   // Endereço e região de atendimento (aparece no rodapé)
   endereco: "",

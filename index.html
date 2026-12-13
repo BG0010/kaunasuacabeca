@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kau na sua cabeça · Tranças com atitude</title>
-  <meta name="description" content="Box braids, nagô, tranças tiara e crochet braids feitos pela Kau. Veja os estilos e agende seu horário online.">
+  <meta name="description" content="Box braids, nagô, tranças tiara e crochet braids feitos por Kau. Veja os estilos e agende seu horário online.">
   <meta name="theme-color" content="#FF7C00">
   <link rel="icon" href="assets/icones/box-braids.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,9 +44,9 @@
       <div class="hero__fundo" aria-hidden="true"></div>
       <div class="container hero__grade">
         <div class="hero__texto">
-          <p class="hero__perfil">@kau_nasuacabeca</p>
+          <p class="hero__perfil">@kaunasuacabeca</p>
           <h1>Tranças com atitude</h1>
-          <p class="destaque">Box braids, nagô, tiara e crochet feitos pela Kau, com hora marcada no horário que ela tem livre.</p>
+          <p class="destaque">Box braids, nagô, tiara e crochet feitos por Kau, com hora marcada nos horários livres da agenda.</p>
           <div class="hero__acoes">
             <a class="botao botao--cafe" href="#agendamento">Agendar trança</a>
             <a class="botao botao--contorno js-whatsapp" href="#" hidden>Já sou cliente · WhatsApp</a>
@@ -66,7 +66,7 @@
         <ul class="estilos" id="lista-estilos"><!-- preenchido pelo js/site.js --></ul>
         <p class="nota-orcamento"><span class="nota-orcamento__icone" aria-hidden="true">i</span>
           <span><span class="js-aviso-orcamento"></span>
-          <a class="link js-whatsapp" href="#" hidden>Falar com a Kau no WhatsApp</a></span></p>
+          <a class="link js-whatsapp" href="#" hidden>Falar com Kau no WhatsApp</a></span></p>
       </div>
     </section>
 
@@ -74,7 +74,7 @@
     <section id="resultados" class="secao secao--pessego">
       <div class="container">
         <h2>Resultados dos clientes</h2>
-        <p class="secao__intro">Tranças feitas pela Kau, no estilo de cada cliente. Arrasta pro lado!</p>
+        <p class="secao__intro">Tranças feitas por Kau, no estilo de cada cliente. Arrasta pro lado!</p>
 
         <div class="carrossel" id="carrossel" role="region" aria-roledescription="carrossel" aria-label="Fotos de resultados dos clientes" hidden>
           <div class="carrossel__trilho" id="galeria-grade" tabindex="0"></div>
@@ -82,12 +82,15 @@
             <button type="button" class="carrossel__seta" id="carrossel-ant" aria-label="Fotos anteriores">‹</button>
             <p class="carrossel__status" id="carrossel-status" aria-live="polite"></p>
             <button type="button" class="carrossel__seta" id="carrossel-prox" aria-label="Próximas fotos">›</button>
+            <button type="button" class="carrossel__pausa" id="carrossel-pausa" aria-pressed="false">
+              <span class="carrossel__pausa-icone" aria-hidden="true"></span><span class="carrossel__pausa-texto">Pausar</span>
+            </button>
           </div>
         </div>
 
         <div id="galeria-vazia" class="galeria-vazia">
           <p>As fotos dos trabalhos estão no Instagram. Arrasta pro lado lá!</p>
-          <a class="link" id="link-instagram" href="https://instagram.com/kau_nasuacabeca" target="_blank" rel="noopener">Ver no Instagram @kau_nasuacabeca</a>
+          <a class="link" id="link-instagram" href="https://www.instagram.com/kaunasuacabeca/" target="_blank" rel="noopener">Ver no Instagram @kaunasuacabeca</a>
         </div>
       </div>
       <dialog class="lightbox" id="lightbox" aria-label="Foto ampliada">
@@ -108,7 +111,7 @@
         <ol class="passos-preparo">
           <li><strong>Cabelo lavado e seco</strong><span>Chegue com o cabelo limpo, seco e desembaraçado. Sem creme pesado.</span></li>
           <li><strong>Reserve o tempo</strong><span>De 1 a 2h na tiara até 6 a 8h na box braids. Depende do estilo e do tamanho.</span></li>
-          <li><strong>Venha preparada</strong><span>Traga água, um lanche e algo para se distrair: fone, livro, carregador.</span></li>
+          <li><strong>Venha com tudo pronto</strong><span>Traga água, um lanche e algo para se distrair: fone, livro, carregador.</span></li>
           <li><strong>Imprevisto?</strong><span>Remarque ou cancele pelo link do e-mail de confirmação, com antecedência.</span></li>
         </ol>
       </div>
@@ -145,10 +148,10 @@
             <button type="button" class="botao botao--contorno botao--pequeno" id="voltar-servico">‹ Trocar estilo</button>
           </div>
           <p class="legenda js-aviso-orcamento"></p>
-          <p class="legenda">Os horários abaixo são os que a Kau tem livres. Dias ocupados ficam desativados.</p>
+          <p class="legenda">Abaixo estão os horários livres na agenda de Kau. Dias ocupados ficam desativados.</p>
           <div id="cal-agenda" class="cal-agenda"></div>
           <div id="cal-indisponivel" class="aviso" hidden>
-            <p><strong>A agenda online está sendo configurada.</strong> Enquanto isso, chame a Kau no WhatsApp para marcar.</p>
+            <p><strong>A agenda online está sendo configurada.</strong> Enquanto isso, chame Kau no WhatsApp para marcar.</p>
             <a class="botao botao--laranja js-whatsapp" href="#" hidden>Agendar pelo WhatsApp</a>
           </div>
         </div>
@@ -157,7 +160,7 @@
           <p><strong>✓ Horário reservado!</strong> <span id="agendado-detalhe"></span> A confirmação vai chegar no seu e-mail, com o link para remarcar ou cancelar.</p>
         </div>
 
-        <p class="atalho-whatsapp js-whatsapp-bloco" hidden>Já é cliente? <a class="link js-whatsapp" href="#">Fale direto com a Kau no WhatsApp</a></p>
+        <p class="atalho-whatsapp js-whatsapp-bloco" hidden>Já é cliente? <a class="link js-whatsapp" href="#">Fale direto com Kau no WhatsApp</a></p>
       </div>
     </section>
 
@@ -176,11 +179,11 @@
           </details>
           <details>
             <summary>Vocês fazem manutenção?</summary>
-            <p>Sim. A manutenção refaz as tranças da frente e das laterais, que crescem mais rápido. Fale com a Kau no WhatsApp para ver o valor e o horário.</p>
+            <p>Sim. A manutenção refaz as tranças da frente e das laterais, que crescem mais rápido. Fale com Kau no WhatsApp para ver o valor e o horário.</p>
           </details>
           <details>
             <summary>O jumbo (cabelo sintético) está incluso no valor?</summary>
-            <p>Sim. O orçamento soma o material (jumbo ou outros cabelos) e a mão de obra. Se você já tem o material, escolha o modelo e fale com a Kau pelo WhatsApp para combinar o valor só da mão de obra.</p>
+            <p>Sim. O orçamento soma o material (jumbo ou outros cabelos) e a mão de obra. Se você já tem o material, escolha o modelo e fale com Kau pelo WhatsApp para combinar o valor só da mão de obra.</p>
           </details>
           <details>
             <summary>Como remarco ou cancelo?</summary>
@@ -199,7 +202,7 @@
         <p>Tranças com atitude.</p>
       </div>
       <ul class="rodape__links">
-        <li><a href="https://instagram.com/kau_nasuacabeca" target="_blank" rel="noopener">Instagram @kau_nasuacabeca</a></li>
+        <li><a href="https://www.instagram.com/kaunasuacabeca/" target="_blank" rel="noopener">Instagram @kaunasuacabeca</a></li>
         <li class="js-whatsapp-bloco" hidden><a class="js-whatsapp" href="#">WhatsApp</a></li>
         <li id="rodape-endereco" hidden></li>
         <li>Horários conforme a agenda online</li>
