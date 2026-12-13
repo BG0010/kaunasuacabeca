@@ -1,6 +1,8 @@
-/* Kau na sua cabeça: comportamento do site */
+/* Kau na sua cabeça: comportamento do site (módulo) */
+import { modo, ouvirDias, hoje, somarDias, ordenarHorarios } from "./dados.js";
+import { criarCalendario, dataPorExtenso } from "./calendario.js";
+
 (function () {
-  "use strict";
 
   const C = window.KAU;
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -259,8 +261,6 @@
   $("#voltar-servico").addEventListener("click", () => {
     etapaAgenda.hidden = true;
     form.hidden = false;
-    $("#cal-agenda").innerHTML = "";
-    clearTimeout(esperaAgenda);
     marcarEtapa(1);
     const marcado = $('input[name="servico"]:checked', form);
     (marcado || $('input[name="servico"]', form)).focus();
@@ -275,8 +275,172 @@
     abrirAgenda(porId(a.dataset.agendar));
   });
 
-  /* ---------- Etapas 2 e 3: agenda do Cal.com ---------- */
+  /* ---------- Etapas 2 e 3: agenda de Kau ---------- */
+  const DIAS_A_FRENTE = (C.agenda && C.agenda.diasAFrente) || 90;
+  const inicio = hoje();
+  const fim = somarDias(inicio, DIAS_A_FRENTE);
+  let dias = {};              // { "AAAA-MM-DD": { horarios: [...] } }
+  let estiloAtual = null;
+  let diaEscolhido = null;
+  let horaEscolhida = null;
+  let calendario = null;
+  let agendaIniciada = false;
+
+  const etapaData = $("#etapa-data");
+  const formDados = $("#form-dados");
+  const boxHorarios = $("#agenda-horarios");
+
+  const livres = (s) => ((dias[s] && dias[s].horarios) || []).filter((h) => !h.reservado);
+
+  function infoDia(s) {
+    const hs = (dias[s] && dias[s].horarios) || [];
+    if (!hs.length) return { estado: "vazio", rotulo: "sem atendimento" };
+    const n = hs.filter((h) => !h.reservado).length;
+    if (!n) return { estado: "lotado", rotulo: "lotado", detalhe: "lotado" };
+    return { estado: "livre", rotulo: `${n} ${n > 1 ? "horários livres" : "horário livre"}`, detalhe: `${n} livre${n > 1 ? "s" : ""}` };
+  }
+
+  function indisponivel(html) {
+    etapaData.hidden = true;
+    formDados.hidden = true;
+    $("#agenda-indisponivel-texto").innerHTML = html;
+    $("#agenda-indisponivel").hidden = false;
+  }
+
+  async function iniciarAgenda() {
+    if (agendaIniciada) return;
+    agendaIniciada = true;
+    calendario = criarCalendario($("#agenda-calendario"), {
+      min: inicio,
+      max: fim,
+      info: infoDia,
+      habilitado: (s, inf) => inf.estado === "livre",
+      aoEscolher: escolherDia,
+    });
+    const espera = setTimeout(() => {
+      indisponivel("<strong>A agenda está demorando para carregar.</strong> Verifique sua conexão ou chame Kau no WhatsApp.");
+    }, 15000);
+    try {
+      await ouvirDias(inicio, fim, (mapa) => {
+        clearTimeout(espera);
+        dias = mapa;
+        $("#agenda-carregando").hidden = true;
+        calendario.desenhar();
+        // se o dia/horário escolhido acabou de ser ocupado, avisa
+        if (diaEscolhido) mostrarHorarios(diaEscolhido);
+        const algumLivre = Object.keys(dias).some((s) => s >= inicio && livres(s).length);
+        $("#agenda-carregando").hidden = algumLivre;
+        if (!algumLivre) {
+          $("#agenda-carregando").textContent = "Não há horários livres nos próximos dias. Chame Kau no WhatsApp para ver outras datas.";
+          $("#agenda-carregando").hidden = false;
+        } else {
+          const primeiro = Object.keys(dias).filter((s) => s >= inicio && livres(s).length).sort()[0];
+          if (!diaEscolhido) calendario.irPara(primeiro);
+        }
+      }, () => {
+        clearTimeout(espera);
+        indisponivel("<strong>Não foi possível carregar a agenda.</strong> Tente de novo em instantes ou chame Kau no WhatsApp.");
+      });
+    } catch (e) {
+      clearTimeout(espera);
+      indisponivel("<strong>A agenda online está sendo configurada.</strong> Enquanto isso, chame Kau no WhatsApp para marcar.");
+    }
+  }
+
+  function escolherDia(s) {
+    diaEscolhido = s;
+    horaEscolhida = null;
+    mostrarHorarios(s);
+  }
+
+  function mostrarHorarios(s) {
+    const hs = ordenarHorarios((dias[s] && dias[s].horarios) || []);
+    const aindaLivre = hs.some((h) => h.hora === horaEscolhida && !h.reservado);
+    if (horaEscolhida && !aindaLivre) horaEscolhida = null;
+    if (!hs.length) {
+      boxHorarios.innerHTML = `<p class="agenda-horarios__vazio">Este dia não tem mais horários. Escolha outro dia.</p>`;
+      return;
+    }
+    boxHorarios.innerHTML = `
+      <h3 class="agenda-horarios__titulo">${dataPorExtenso(s)}</h3>
+      <div class="horarios" role="radiogroup" aria-label="Horários de ${dataPorExtenso(s)}">
+        ${hs.map((h) => `
+          <button type="button" class="horario${h.hora === horaEscolhida ? " horario--sel" : ""}" role="radio"
+            aria-checked="${h.hora === horaEscolhida}" data-hora="${h.hora}" ${h.reservado ? "disabled" : ""}>
+            <span class="horario__hora">${h.hora}</span>
+            <span class="horario__estado">${h.reservado ? "Ocupado" : "Livre"}</span>
+          </button>`).join("")}
+      </div>
+      <p class="erro" id="erro-horario" role="alert" hidden>✕ Escolha um horário livre para continuar.</p>
+      <button type="button" class="botao botao--laranja" id="continuar-dados">Continuar</button>`;
+  }
+
+  boxHorarios.addEventListener("click", (ev) => {
+    const h = ev.target.closest("[data-hora]");
+    if (h && !h.disabled) {
+      horaEscolhida = h.dataset.hora;
+      mostrarHorarios(diaEscolhido);
+      const novo = $(`[data-hora="${horaEscolhida}"]`, boxHorarios);
+      if (novo) novo.focus();
+      return;
+    }
+    if (ev.target.closest("#continuar-dados")) {
+      if (!horaEscolhida) { $("#erro-horario").hidden = false; return; }
+      abrirDados();
+    }
+  });
+
+  function abrirDados() {
+    etapaData.hidden = true;
+    formDados.hidden = false;
+    marcarEtapa(3);
+    $("#pedido-quando").textContent = `${dataPorExtenso(diaEscolhido)}, às ${horaEscolhida}`;
+    $("#pedido-estilo").textContent = `${estiloAtual.nome} · duração aproximada ${estiloAtual.duracao} · ${precoTexto(estiloAtual)}`;
+    $("#cliente-nome").focus();
+  }
+
+  $("#voltar-data").addEventListener("click", () => {
+    formDados.hidden = true;
+    etapaData.hidden = false;
+    marcarEtapa(2);
+    mostrarHorarios(diaEscolhido);
+  });
+
+  function mensagemPedido(dados) {
+    const linhas = [
+      `Oi, Kau! Sou ${dados.nome} e vim pelo site.`,
+      `Quero agendar: ${estiloAtual.nome}`,
+      `Dia: ${dataPorExtenso(diaEscolhido)}, às ${horaEscolhida}`,
+      dados.material === "sim"
+        ? "Já tenho o material (jumbo/cabelo). Quero o valor só da mão de obra."
+        : "Ainda não tenho o material. Quero o orçamento completo.",
+    ];
+    if (dados.obs) linhas.push(`Obs.: ${dados.obs}`);
+    return linhas.join("\n");
+  }
+
+  formDados.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nome = $("#cliente-nome").value.trim();
+    const erroNome = $("#erro-nome");
+    erroNome.hidden = !!nome;
+    $("#cliente-nome").setAttribute("aria-invalid", String(!nome));
+    if (!nome) { $("#cliente-nome").focus(); return; }
+    const fd = new FormData(formDados);
+    const texto = mensagemPedido({ nome, material: fd.get("material"), obs: String(fd.get("obs") || "").trim() });
+    const url = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto)}` : null;
+    if (url) window.open(url, "_blank", "noopener");
+    $("#reabrir-whatsapp").href = url || "#";
+    $("#reabrir-whatsapp").parentElement.hidden = !url;
+    $("#agendado-detalhe").textContent = `${estiloAtual.nome}, ${dataPorExtenso(diaEscolhido)}, às ${horaEscolhida}.`;
+    marcarEtapa(4);
+    etapaAgenda.hidden = true;
+    $("#agendado").hidden = false;
+    $("#agendado").focus();
+  });
+
   function abrirAgenda(estilo) {
+    estiloAtual = estilo;
     form.hidden = true;
     etapaAgenda.hidden = false;
     $("#agendado").hidden = true;
@@ -284,109 +448,18 @@
     $("#resumo-nome").textContent = estilo.nome;
     $("#resumo-detalhe").textContent = `Duração aproximada: ${estilo.duracao} · ${precoTexto(estilo)}`;
     atualizarWhatsApp(estilo);
+    formDados.hidden = true;
+    if ($("#agenda-indisponivel").hidden) etapaData.hidden = false;
     marcarEtapa(2);
-
-    const alvo = $("#cal-agenda");
-    alvo.innerHTML = "";
-    if (!C.calUsuario || !estilo.calEvento) {
-      $("#cal-indisponivel").hidden = false;
-      return;
-    }
-    $("#cal-indisponivel").hidden = true;
-    montarCal(alvo, estilo);
-    // Se a agenda não carregar em 15s (sem internet, link errado), mostra o WhatsApp
-    clearTimeout(esperaAgenda);
-    esperaAgenda = setTimeout(() => falhaAgenda(alvo), 15000);
+    if (diaEscolhido) mostrarHorarios(diaEscolhido);
+    iniciarAgenda();
   }
 
-  // Loader oficial do embed do Cal.com
-  function carregarCal() {
-    if (window.Cal) return;
-    (function (C, A, L) {
-      const p = function (a, ar) { a.q.push(ar); };
-      const d = C.document;
-      C.Cal = C.Cal || function () {
-        const cal = C.Cal; const ar = arguments;
-        if (!cal.loaded) {
-          cal.ns = {}; cal.q = cal.q || [];
-          d.head.appendChild(d.createElement("script")).src = A;
-          cal.loaded = true;
-        }
-        if (ar[0] === L) {
-          const api = function () { p(api, arguments); };
-          const namespace = ar[1];
-          api.q = api.q || [];
-          if (typeof namespace === "string") {
-            cal.ns[namespace] = cal.ns[namespace] || api;
-            p(cal.ns[namespace], ar);
-            p(cal, ["initNamespace", namespace]);
-          } else p(cal, ar);
-          return;
-        }
-        p(cal, ar);
-      };
-    })(window, "https://app.cal.com/embed/embed.js", "init");
-  }
-
-  let esperaAgenda;
-  function falhaAgenda(alvo) {
-    clearTimeout(esperaAgenda);
-    alvo.innerHTML = "";
-    $("#cal-indisponivel").hidden = false;
-  }
-
-  const iniciados = new Set();
-  let contador = 0;
-
-  function montarCal(alvo, estilo) {
-    carregarCal();
-    const ns = estilo.id.replace(/[^a-z0-9]/gi, "");
-    const div = document.createElement("div");
-    div.id = `cal-${ns}-${++contador}`;
-    div.style.width = "100%";
-    div.style.height = "100%";
-    alvo.appendChild(div);
-
-    if (!iniciados.has(ns)) {
-      window.Cal("init", ns, { origin: "https://app.cal.com" });
-      const api = window.Cal.ns[ns];
-      api("ui", {
-        theme: "light",
-        layout: "month_view",
-        hideEventTypeDetails: false,
-        styles: { branding: { brandColor: "#FF7C00" } },
-        cssVarsPerTheme: { light: { "cal-brand": "#FF7C00", "cal-brand-text": "#441400" } },
-      });
-      const sucesso = (e) => agendado(estilo, e && e.detail && e.detail.data);
-      api("on", { action: "bookingSuccessfulV2", callback: sucesso });
-      api("on", { action: "bookingSuccessful", callback: sucesso });
-      api("on", { action: "linkFailed", callback: () => falhaAgenda(alvo) });
-      api("on", { action: "linkReady", callback: () => clearTimeout(esperaAgenda) });
-      iniciados.add(ns);
-    }
-    window.Cal.ns[ns]("inline", {
-      elementOrSelector: `#${div.id}`,
-      calLink: `${C.calUsuario}/${estilo.calEvento}`,
-      config: { layout: "month_view" },
-    });
-  }
-
-  let jaAvisado = false;
-  function agendado(estilo, dados) {
-    if (jaAvisado) return; // os eventos V1 e V2 podem chegar juntos
-    jaAvisado = true;
-    setTimeout(() => (jaAvisado = false), 2000);
-    marcarEtapa(4);
-    let quando = "";
-    const inicio = dados && (dados.startTime || dados.date);
-    if (inicio) {
-      const d = new Date(inicio);
-      if (!isNaN(d)) {
-        quando = d.toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-      }
-    }
-    $("#agendado-detalhe").textContent = `${estilo.nome}${quando ? ", " + quando : ""}.`;
-    $("#agendado").hidden = false;
-    $("#agendado").scrollIntoView({ block: "nearest" });
+  // Aviso no modo demonstração
+  if (modo === "demo") {
+    const aviso = document.createElement("p");
+    aviso.className = "faixa-demo";
+    aviso.textContent = "Modo demonstração: a agenda usa dados de exemplo salvos só neste navegador.";
+    document.body.prepend(aviso);
   }
 })();

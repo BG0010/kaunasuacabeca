@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Agenda · Kau na sua cabeça</title>
+  <meta name="theme-color" content="#441400">
+  <link rel="icon" href="assets/icones/box-braids.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=League+Spartan:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="admin">
+  <header class="topo">
+    <div class="topo__barra container">
+      <a class="marca" href="index.html">KAU <span>· AGENDA</span></a>
+      <div class="admin__conta">
+        <span id="admin-email" class="legenda" hidden></span>
+        <a class="link" href="index.html">Ver site</a>
+        <button type="button" class="botao botao--contorno botao--pequeno" id="sair" hidden>Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin__main">
+
+    <!-- LOGIN -->
+    <section id="tela-login" class="login" hidden>
+      <h1>Entrar</h1>
+      <p>Área de Kau para organizar os dias e horários disponíveis.</p>
+      <form id="form-login" novalidate>
+        <div class="campo">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="campo__erro" id="login-erro" role="alert" hidden></p>
+        <button type="submit" class="botao botao--laranja" id="login-botao">Entrar</button>
+        <button type="button" class="link botao-link" id="esqueci">Esqueci minha senha</button>
+        <p class="legenda" id="login-info" role="status"></p>
+      </form>
+    </section>
+
+    <section id="tela-desligada" class="aviso" hidden>
+      <p><strong>A agenda ainda não foi configurada.</strong> Preencha o bloco <code>firebase</code> em <code>js/config.js</code>
+        (passo a passo no README). Para testar sem configurar, abra <a class="link" href="admin.html?demo">admin.html?demo</a>.</p>
+    </section>
+
+    <!-- PAINEL -->
+    <section id="tela-painel" hidden>
+      <h1>Agenda</h1>
+      <p class="secao__intro">Toque em um dia para colocar os horários em que você pode atender. As clientes veem só os horários livres.</p>
+
+      <div class="painel">
+        <div class="painel__cal">
+          <div id="admin-calendario"></div>
+          <ul class="cal-legenda" aria-label="Legenda">
+            <li><span class="cal-legenda__cor cal-legenda__cor--livre"></span> Tem horário livre</li>
+            <li><span class="cal-legenda__cor cal-legenda__cor--lotado"></span> Tudo reservado</li>
+            <li><span class="cal-legenda__cor cal-legenda__cor--vazio"></span> Sem atendimento</li>
+          </ul>
+        </div>
+
+        <div class="painel__dia" id="painel-dia">
+          <p class="agenda-horarios__vazio">Escolha um dia no calendário.</p>
+        </div>
+      </div>
+
+      <p class="salvo" id="status-salvar" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

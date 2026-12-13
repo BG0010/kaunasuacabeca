@@ -112,7 +112,7 @@
           <li><strong>Cabelo lavado e seco</strong><span>Chegue com o cabelo limpo, seco e desembaraçado. Sem creme pesado.</span></li>
           <li><strong>Reserve o tempo</strong><span>De 1 a 2h na tiara até 6 a 8h na box braids. Depende do estilo e do tamanho.</span></li>
           <li><strong>Venha com tudo pronto</strong><span>Traga água, um lanche e algo para se distrair: fone, livro, carregador.</span></li>
-          <li><strong>Imprevisto?</strong><span>Remarque ou cancele pelo link do e-mail de confirmação, com antecedência.</span></li>
+          <li><strong>Imprevisto?</strong><span>Avise pelo WhatsApp com antecedência para remarcar ou cancelar.</span></li>
         </ol>
       </div>
     </section>
@@ -138,7 +138,7 @@
           <button type="submit" class="botao botao--laranja">Ver horários disponíveis</button>
         </form>
 
-        <!-- Etapas 2 e 3 (agenda do Cal.com) -->
+        <!-- Etapas 2 e 3 (agenda de Kau) -->
         <div id="etapa-agenda" class="etapa-agenda" hidden>
           <div class="resumo">
             <img id="resumo-icone" src="" alt="" width="56" height="56">
@@ -147,17 +147,69 @@
               <span id="resumo-detalhe" class="legenda"></span></p>
             <button type="button" class="botao botao--contorno botao--pequeno" id="voltar-servico">‹ Trocar estilo</button>
           </div>
-          <p class="legenda js-aviso-orcamento"></p>
-          <p class="legenda">Abaixo estão os horários livres na agenda de Kau. Dias ocupados ficam desativados.</p>
-          <div id="cal-agenda" class="cal-agenda"></div>
-          <div id="cal-indisponivel" class="aviso" hidden>
-            <p><strong>A agenda online está sendo configurada.</strong> Enquanto isso, chame Kau no WhatsApp para marcar.</p>
+
+          <!-- Etapa 2: dia e horário -->
+          <div id="etapa-data">
+            <p class="legenda">Os dias em laranja têm horário livre na agenda de Kau. Dias sem atendimento ou lotados ficam desativados.</p>
+            <div class="agenda-grade">
+              <div id="agenda-calendario"></div>
+              <div class="agenda-horarios" id="agenda-horarios">
+                <p class="agenda-horarios__vazio">Escolha um dia no calendário para ver os horários.</p>
+              </div>
+            </div>
+            <ul class="cal-legenda" aria-label="Legenda do calendário">
+              <li><span class="cal-legenda__cor cal-legenda__cor--livre"></span> Com horário livre</li>
+              <li><span class="cal-legenda__cor cal-legenda__cor--lotado"></span> Lotado</li>
+              <li><span class="cal-legenda__cor cal-legenda__cor--vazio"></span> Sem atendimento</li>
+            </ul>
+            <p class="carregando" id="agenda-carregando" role="status">Carregando a agenda…</p>
+          </div>
+
+          <!-- Etapa 3: dados e envio -->
+          <form id="form-dados" class="form-dados" hidden novalidate>
+            <div class="resumo-pedido" aria-live="polite">
+              <span class="resumo__rotulo">Seu pedido</span>
+              <strong id="pedido-quando"></strong>
+              <span id="pedido-estilo" class="legenda"></span>
+            </div>
+
+            <div class="campo">
+              <label for="cliente-nome">Seu nome</label>
+              <input id="cliente-nome" name="nome" type="text" autocomplete="name" required aria-describedby="erro-nome">
+              <p class="campo__erro" id="erro-nome" hidden>✕ Escreva seu nome para Kau saber quem está agendando.</p>
+            </div>
+
+            <fieldset class="campo">
+              <legend>Você já tem o material (jumbo ou outros cabelos)?</legend>
+              <div class="escolha-linha">
+                <label><input type="radio" name="material" value="nao" checked> Não, quero orçamento completo</label>
+                <label><input type="radio" name="material" value="sim"> Sim, já tenho o material</label>
+              </div>
+            </fieldset>
+
+            <div class="campo">
+              <label for="cliente-obs">Observações <span class="legenda">(opcional)</span></label>
+              <textarea id="cliente-obs" name="obs" rows="3" placeholder="Ex.: comprimento, espessura, cor do jumbo"></textarea>
+            </div>
+
+            <p class="legenda js-aviso-orcamento"></p>
+
+            <div class="form-dados__acoes">
+              <button type="button" class="botao botao--contorno" id="voltar-data">‹ Voltar</button>
+              <button type="submit" class="botao botao--laranja">Enviar pedido pelo WhatsApp</button>
+            </div>
+          </form>
+
+          <div id="agenda-indisponivel" class="aviso" hidden>
+            <p id="agenda-indisponivel-texto"><strong>A agenda online está sendo configurada.</strong> Enquanto isso, chame Kau no WhatsApp para marcar.</p>
             <a class="botao botao--laranja js-whatsapp" href="#" hidden>Agendar pelo WhatsApp</a>
           </div>
         </div>
 
-        <div id="agendado" class="sucesso" role="status" hidden>
-          <p><strong>✓ Horário reservado!</strong> <span id="agendado-detalhe"></span> A confirmação vai chegar no seu e-mail, com o link para remarcar ou cancelar.</p>
+        <div id="agendado" class="sucesso" role="status" tabindex="-1" hidden>
+          <p><strong>✓ Pedido enviado!</strong> <span id="agendado-detalhe"></span>
+          Kau responde pelo WhatsApp para confirmar. O horário fica garantido depois da confirmação.</p>
+          <p class="sucesso__acoes"><a class="link" href="#" id="reabrir-whatsapp" target="_blank" rel="noopener">O WhatsApp não abriu? Toque aqui</a></p>
         </div>
 
         <p class="atalho-whatsapp js-whatsapp-bloco" hidden>Já é cliente? <a class="link js-whatsapp" href="#">Fale direto com Kau no WhatsApp</a></p>
@@ -187,7 +239,7 @@
           </details>
           <details>
             <summary>Como remarco ou cancelo?</summary>
-            <p>Use o link "Remarcar" ou "Cancelar" do e-mail de confirmação. O horário volta a ficar livre na agenda para outra cliente.</p>
+            <p>Avise Kau pelo WhatsApp com antecedência. O horário volta a ficar livre na agenda para outra pessoa.</p>
           </details>
         </div>
       </div>
@@ -212,6 +264,6 @@
   </footer>
 
   <script src="js/config.js"></script>
-  <script src="js/site.js"></script>
+  <script type="module" src="js/site.js"></script>
 </body>
 </html>

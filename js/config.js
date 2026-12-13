@@ -3,8 +3,18 @@
  * Campo vazio ("") = o site mostra um aviso ou esconde aquela parte até ser preenchido.
  */
 window.KAU = {
-  // Cal.com: usuário (o que vem depois de cal.com/ no link da agenda)
-  calUsuario: "kaunasuacabeca",
+  // Firebase: guarda a agenda e o login do admin (veja o README, "Configurar a agenda").
+  // Cole aqui o objeto firebaseConfig do console do Firebase. Vazio = agenda desligada (site mostra o WhatsApp).
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: "",
+  },
+
+  agenda: {
+    diasAFrente: 90, // até quantos dias à frente a cliente pode ver
+  },
 
   // WhatsApp com DDI + DDD + número, só dígitos. Ex.: "5511912345678"
   whatsapp: "5511925238567",
@@ -15,7 +25,6 @@ window.KAU = {
   endereco: "",
 
   // Estilos de trança.
-  // calEvento = o "slug" do tipo de evento no Cal.com (cal.com/usuario/<slug>)
   // duracao em horas (texto)
   // preco em reais: { min, max } = faixa · { min } = valor fixo · { min, aPartir: true } = "a partir de"
   estilos: [
@@ -26,7 +35,6 @@ window.KAU = {
       descricao: "Tranças soltas, com divisões quadradas e no comprimento que você quiser.",
       duracao: "6 a 8h",
       preco: { min: 260, max: 300 },
-      calEvento: "box-braids",
     },
     {
       id: "nago",
@@ -35,7 +43,6 @@ window.KAU = {
       descricao: "Tranças rentes ao couro cabeludo, retas ou com desenho.",
       duracao: "4 a 6h",
       preco: { min: 170, max: 210 },
-      calEvento: "nago",
     },
     {
       id: "trancas-tiara",
@@ -44,7 +51,6 @@ window.KAU = {
       descricao: "Trança em arco contornando a cabeça, como uma coroa.",
       duracao: "1 a 2h",
       preco: { min: 100 },
-      calEvento: "trancas-tiara",
     },
     {
       id: "crochet-braids",
@@ -53,7 +59,6 @@ window.KAU = {
       descricao: "Cachos e volume aplicados com agulha, sem puxar o fio.",
       duracao: "4 a 6h",
       preco: { min: 220, aPartir: true },
-      calEvento: "crochet-braids",
     },
   ],
 

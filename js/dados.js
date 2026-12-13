@@ -1,0 +1,183 @@
+/*
+ * Dados da agenda: disponibilidade de dias e horários + login do admin.
+ *
+ * Modos:
+ *  - "firebase": usa o Firebase (Auth + Firestore) configurado em js/config.js
+ *  - "demo":     só para testar; os dados ficam no navegador. Ative com ?demo na URL
+ *                (login do demo: admin@demo.com / demo123)
+ *  - "desligado": sem Firebase configurado e sem ?demo → o site mostra o WhatsApp
+ *
+ * Formato de cada dia (coleção "disponibilidade", id = "AAAA-MM-DD"):
+ *   { data: "2026-12-20", horarios: [ { hora: "08:00", reservado: false }, ... ] }
+ * Só horários: nenhum dado de cliente é guardado.
+ */
+
+const FB = "https://www.gstatic.com/firebasejs/13.5.0";
+const COLECAO = "disponibilidade";
+const CHAVE_DEMO = "kau-agenda-demo";
+const LOGIN_DEMO = { email: "admin@demo.com", senha: "demo123" };
+
+const cfg = (window.KAU && window.KAU.firebase) || {};
+const pedeDemo = new URLSearchParams(location.search).has("demo");
+export const modo = pedeDemo ? "demo" : cfg.apiKey && cfg.projectId ? "firebase" : "desligado";
+
+/* ---------- Datas (sempre no fuso local) ---------- */
+export const paraTexto = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const deTexto = (s) => {
+  const [a, m, d] = s.split("-").map(Number);
+  return new Date(a, m - 1, d);
+};
+export const hoje = () => paraTexto(new Date());
+export const somarDias = (s, n) => {
+  const d = deTexto(s);
+  d.setDate(d.getDate() + n);
+  return paraTexto(d);
+};
+export const ordenarHorarios = (hs) => [...hs].sort((a, b) => a.hora.localeCompare(b.hora));
+
+/* ---------- Firebase (carregado só se configurado) ---------- */
+let fb = null;
+async function carregarFirebase() {
+  if (fb) return fb;
+  const [{ initializeApp }, auth, fs] = await Promise.all([
+    import(`${FB}/firebase-app.js`),
+    import(`${FB}/firebase-auth.js`),
+    import(`${FB}/firebase-firestore.js`),
+  ]);
+  const app = initializeApp(cfg);
+  fb = { auth, fs, a: auth.getAuth(app), db: fs.getFirestore(app) };
+  return fb;
+}
+
+/* ---------- Demo (localStorage) ---------- */
+function lerDemo() {
+  let dados = null;
+  try { dados = JSON.parse(localStorage.getItem(CHAVE_DEMO)); } catch (e) { /* ignora */ }
+  if (!dados) {
+    // alguns dias de exemplo nas próximas 3 semanas
+    dados = {};
+    const base = hoje();
+    [1, 2, 4, 6, 8, 9, 12, 15, 16, 19].forEach((n, i) => {
+      const dia = somarDias(base, n);
+      dados[dia] = {
+        data: dia,
+        horarios: i % 3 === 0
+          ? [{ hora: "08:00", reservado: true }, { hora: "13:00", reservado: false }]
+          : i % 4 === 1
+            ? [{ hora: "09:00", reservado: true }]
+            : [{ hora: "08:00", reservado: false }, { hora: "14:00", reservado: false }],
+      };
+    });
+    localStorage.setItem(CHAVE_DEMO, JSON.stringify(dados));
+  }
+  return dados;
+}
+const ouvintesDemo = new Set();
+function avisarDemo() { ouvintesDemo.forEach((f) => f()); }
+window.addEventListener("storage", (e) => { if (e.key === CHAVE_DEMO) avisarDemo(); });
+
+/* ---------- API pública ---------- */
+
+/** Ouve os dias entre `de` e `ate` (inclusive). callback(mapa { "AAAA-MM-DD": dia }). Retorna função para parar. */
+export async function ouvirDias(de, ate, callback, aoErro) {
+  if (modo === "demo") {
+    const enviar = () => {
+      const todos = lerDemo();
+      const mapa = {};
+      Object.keys(todos).filter((k) => k >= de && k <= ate).forEach((k) => (mapa[k] = todos[k]));
+      callback(mapa);
+    };
+    ouvintesDemo.add(enviar);
+    enviar();
+    return () => ouvintesDemo.delete(enviar);
+  }
+  if (modo !== "firebase") throw new Error("agenda-desligada");
+  const { fs, db } = await carregarFirebase();
+  const q = fs.query(fs.collection(db, COLECAO), fs.where("data", ">=", de), fs.where("data", "<=", ate));
+  return fs.onSnapshot(
+    q,
+    (snap) => {
+      const mapa = {};
+      snap.forEach((d) => (mapa[d.id] = d.data()));
+      callback(mapa);
+    },
+    (err) => aoErro && aoErro(err)
+  );
+}
+
+/** Salva os horários de um dia (lista vazia apaga o dia). Só funciona logado como admin. */
+export async function salvarDia(data, horarios) {
+  const lista = ordenarHorarios(horarios).map((h) => ({ hora: h.hora, reservado: !!h.reservado }));
+  if (modo === "demo") {
+    const todos = lerDemo();
+    if (lista.length) todos[data] = { data, horarios: lista };
+    else delete todos[data];
+    localStorage.setItem(CHAVE_DEMO, JSON.stringify(todos));
+    avisarDemo();
+    return;
+  }
+  const { fs, db } = await carregarFirebase();
+  const ref = fs.doc(db, COLECAO, data);
+  if (lista.length) await fs.setDoc(ref, { data, horarios: lista });
+  else await fs.deleteDoc(ref);
+}
+
+/* ---------- Login do admin ---------- */
+const ouvintesLogin = new Set();
+let usuarioDemo = sessionStorage.getItem("kau-demo-logado") ? { email: LOGIN_DEMO.email } : null;
+
+export async function aoMudarLogin(callback) {
+  if (modo === "demo") {
+    ouvintesLogin.add(callback);
+    callback(usuarioDemo);
+    return;
+  }
+  if (modo !== "firebase") { callback(null); return; }
+  const { auth, a } = await carregarFirebase();
+  auth.onAuthStateChanged(a, callback);
+}
+
+export async function entrar(email, senha) {
+  if (modo === "demo") {
+    if (email.trim().toLowerCase() !== LOGIN_DEMO.email || senha !== LOGIN_DEMO.senha) {
+      const e = new Error("login"); e.code = "auth/invalid-credential"; throw e;
+    }
+    usuarioDemo = { email: LOGIN_DEMO.email };
+    sessionStorage.setItem("kau-demo-logado", "1");
+    ouvintesLogin.forEach((f) => f(usuarioDemo));
+    return;
+  }
+  if (modo !== "firebase") throw new Error("agenda-desligada");
+  const { auth, a } = await carregarFirebase();
+  await auth.setPersistence(a, auth.browserLocalPersistence);
+  await auth.signInWithEmailAndPassword(a, email.trim(), senha);
+}
+
+export async function sair() {
+  if (modo === "demo") {
+    usuarioDemo = null;
+    sessionStorage.removeItem("kau-demo-logado");
+    ouvintesLogin.forEach((f) => f(null));
+    return;
+  }
+  const { auth, a } = await carregarFirebase();
+  await auth.signOut(a);
+}
+
+export async function redefinirSenha(email) {
+  if (modo !== "firebase") return;
+  const { auth, a } = await carregarFirebase();
+  await auth.sendPasswordResetEmail(a, email.trim());
+}
+
+/** Mensagem amigável para erros do Firebase (heurística 9: dizer como corrigir). */
+export function mensagemErro(err) {
+  const c = (err && err.code) || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found") || c.includes("invalid-email"))
+    return "E-mail ou senha incorretos. Confira e tente de novo.";
+  if (c.includes("too-many-requests")) return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+  if (c.includes("network")) return "Sem conexão. Verifique sua internet e tente de novo.";
+  if (c.includes("permission-denied")) return "Esta conta não tem permissão para editar a agenda.";
+  return "Não foi possível concluir. Verifique sua conexão e tente de novo.";
+}

@@ -7,22 +7,39 @@ Site estático e responsivo (HTML, CSS e JS puros, sem build), feito para o GitH
 ## Estrutura
 
 ```
-index.html              página única: início, estilos, galeria, antes de vir, agendamento, dúvidas
+index.html              página única: início, estilos, resultados, antes de vir, agendamento, dúvidas
 css/estilo.css          estilos (mobile first)
-js/config.js            ← EDITAR AQUI: Cal.com, WhatsApp, preços, durações, galeria
-js/site.js              comportamento (menu, etapas do agendamento, embed do Cal.com)
+admin.html              área de Kau: login e edição da agenda
+js/config.js            ← EDITAR AQUI: Firebase, WhatsApp, preços, durações, fotos
+js/site.js              comportamento do site (menu, carrossel, agendamento)
+js/admin.js             comportamento do admin
+js/dados.js             leitura e gravação da agenda (Firebase ou demonstração)
+js/calendario.js        calendário mensal (site e admin)
+firestore.rules         regras de segurança do banco
 assets/icones/          ícones dos estilos e ilustração do topo (SVG)
 ferramentas/            gerar_icones.py, que gera os SVGs de novo
 ```
 
-## Agendamento (Cal.com)
+## Agenda (dias e horários de Kau)
 
-1. Conta no Cal.com: https://cal.com/kaunasuacabeca, com a disponibilidade definida.
-2. Cria um tipo de evento por estilo, com a duração de cada um, usando estes slugs:
-   `box-braids`, `nago`, `trancas-tiara`, `crochet-braids`.
-3. O usuário fica em `calUsuario`, no arquivo `js/config.js`.
+- **Clientes** veem no site um calendário com os dias e horários livres, escolhem um e enviam o pedido pelo WhatsApp com tudo preenchido.
+- **Kau** entra em `admin.html` com e-mail e senha, toca nos dias e coloca os horários disponíveis. Quando confirma uma cliente, marca o horário como **Reservado** e ele some para as outras.
+- O banco guarda **só** dias e horários. Nenhum dado de cliente fica salvo.
 
-Enquanto `calUsuario` estiver vazio, o site mostra um aviso e o botão do WhatsApp no lugar da agenda.
+Para testar sem configurar nada, use o modo demonstração: `index.html?demo` e `admin.html?demo`
+(login `admin@demo.com` / `demo123`). Os dados de demonstração ficam só no navegador.
+
+### Configurar a agenda (Firebase, grátis, uma vez só)
+
+1. Acesse https://console.firebase.google.com, faça login com a conta Google de Kau e clique em **Criar projeto** (ex.: `kaunasuacabeca`). O Google Analytics pode ficar desligado.
+2. **Authentication** › Começar › **E-mail/senha** › Ativar. Em **Usuários** › Adicionar usuário, crie o login de Kau (e-mail e senha) e copie o **UID** que aparece.
+3. **Firestore Database** › Criar banco de dados › modo de **produção** › região `southamerica-east1` (São Paulo).
+4. Em Firestore › **Regras**, cole o conteúdo de `firestore.rules`, troque `COLE_AQUI_O_UID_DO_ADMIN` pelo UID do passo 2 e clique em **Publicar**.
+5. Em ⚙️ Configurações do projeto › Seus apps › ícone **Web** (`</>`), registre o app e copie o objeto `firebaseConfig`.
+6. Cole os valores no bloco `firebase` de `js/config.js` (apiKey, authDomain, projectId, appId).
+7. Quando o site estiver no ar, em Authentication › Configurações › **Domínios autorizados**, adicione `bg0010.github.io`.
+
+> A `apiKey` do Firebase não é secreta: ela só identifica o projeto. Quem protege a agenda são as regras do passo 4, que só deixam a conta de Kau editar.
 
 ## Testar no computador
 

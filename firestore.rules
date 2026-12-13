@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Regras do banco da agenda (copie e cole em Firebase > Firestore > Regras).
+// TROQUE "COLE_AQUI_O_UID_DO_ADMIN" pelo UID da conta de Kau
+// (Firebase > Authentication > Usuários > coluna "UID do usuário").
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ehAdmin() {
+      return request.auth != null && request.auth.uid == "COLE_AQUI_O_UID_DO_ADMIN";
+    }
+
+    // Cada documento é um dia: id "AAAA-MM-DD", { data, horarios: [{hora, reservado}] }
+    match /disponibilidade/{dia} {
+      allow read: if true;                       // as clientes veem os horários
+      allow delete: if ehAdmin();
+      allow create, update: if ehAdmin()
+        && request.resource.data.keys().hasOnly(["data", "horarios"])
+        && request.resource.data.data == dia
+        && request.resource.data.horarios is list
+        && request.resource.data.horarios.size() <= 24;
+    }
+
+    // Todo o resto fica fechado
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}
