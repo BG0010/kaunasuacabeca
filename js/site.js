@@ -7,10 +7,19 @@
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const porId = (id) => C.estilos.find((e) => e.id === id);
 
-  const precoTexto = (e) =>
-    e.preco == null
-      ? "Valor sob consulta"
-      : "a partir de " + e.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const reais = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const precoTexto = (e) => {
+    const p = e.preco;
+    if (!p || p.min == null) return "Valor sob consulta";
+    if (p.max) return `De ${reais(p.min)} a ${reais(p.max)}`;
+    return p.aPartir ? `A partir de ${reais(p.min)}` : reais(p.min);
+  };
+
+  /* ---------- Aviso de orçamento ---------- */
+  $$(".js-aviso-orcamento").forEach((el) => {
+    if (C.avisoOrcamento) el.textContent = C.avisoOrcamento;
+    else el.hidden = true;
+  });
 
   /* ---------- Ano no rodapé ---------- */
   $("#ano").textContent = new Date().getFullYear();
@@ -79,28 +88,82 @@
     )
     .join("");
 
-  /* ---------- Galeria ---------- */
+  /* ---------- Resultados dos clientes: carrossel ---------- */
   if (C.galeria.length) {
-    const grade = $("#galeria-grade");
-    grade.innerHTML = C.galeria
+    const total = C.galeria.length;
+    const trilho = $("#galeria-grade");
+    const ant = $("#carrossel-ant");
+    const prox = $("#carrossel-prox");
+    const status = $("#carrossel-status");
+
+    trilho.innerHTML = C.galeria
       .map(
-        (f, i) => `<button type="button" data-foto="${i}" aria-label="Ampliar foto: ${f.alt}">
-          <img src="${f.src}" alt="${f.alt}" loading="lazy"></button>`
+        (f, i) => `<figure class="resultado" aria-roledescription="slide" aria-label="${i + 1} de ${total}">
+          <button type="button" data-foto="${i}" aria-label="Ampliar foto: ${f.alt}">
+            <img src="${f.src}" alt="${f.alt}" loading="${i < 4 ? "eager" : "lazy"}" width="600" height="800"></button>
+          ${f.estilo ? `<figcaption>${f.estilo}</figcaption>` : ""}
+        </figure>`
       )
       .join("");
-    $("#galeria-vazia").querySelector("p").hidden = true;
+    $("#carrossel").hidden = false;
+    $("#galeria-vazia").querySelector("p").textContent = "Tem muito mais no Instagram.";
+
+    const slides = $$(".resultado", trilho);
+    const passo = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : trilho.clientWidth);
+
+    function atualizar() {
+      const p = passo();
+      const primeiro = Math.round(trilho.scrollLeft / p);
+      const visiveis = Math.max(1, Math.round(trilho.clientWidth / p));
+      const ultimo = Math.min(total, primeiro + visiveis);
+      status.textContent = visiveis > 1 ? `${primeiro + 1}–${ultimo} de ${total}` : `${primeiro + 1} de ${total}`;
+      ant.disabled = trilho.scrollLeft <= 2;
+      prox.disabled = trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 2;
+    }
+    const rolar = (dir) => {
+      const visiveis = Math.max(1, Math.floor(trilho.clientWidth / passo()));
+      trilho.scrollBy({ left: dir * visiveis * passo(), behavior: "smooth" });
+    };
+    ant.addEventListener("click", () => rolar(-1));
+    prox.addEventListener("click", () => rolar(1));
+    trilho.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight") { ev.preventDefault(); rolar(1); }
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); rolar(-1); }
+    });
+    let t;
+    trilho.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(atualizar, 60); }, { passive: true });
+    window.addEventListener("resize", atualizar);
+    atualizar();
+
+    // Foto ampliada, com anterior/próxima
     const dlg = $("#lightbox");
-    grade.addEventListener("click", (ev) => {
-      const b = ev.target.closest("[data-foto]");
-      if (!b) return;
-      const f = C.galeria[b.dataset.foto];
+    let atual = 0;
+    function mostrar(i) {
+      atual = (i + total) % total;
+      const f = C.galeria[atual];
       $("#lightbox-img").src = f.src;
       $("#lightbox-img").alt = f.alt;
-      $("#lightbox-legenda").textContent = f.estilo || "";
+      $("#lightbox-legenda").textContent = `${f.estilo ? f.estilo + " · " : ""}${atual + 1} de ${total}`;
+    }
+    trilho.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-foto]");
+      if (!b) return;
+      mostrar(Number(b.dataset.foto));
       dlg.showModal();
+      $("#lightbox-fechar").focus();
     });
+    $("#lightbox-ant").addEventListener("click", () => mostrar(atual - 1));
+    $("#lightbox-prox").addEventListener("click", () => mostrar(atual + 1));
     $("#lightbox-fechar").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight") mostrar(atual + 1);
+      if (ev.key === "ArrowLeft") mostrar(atual - 1);
+    });
     dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => {
+      const b = $(`[data-foto="${atual}"]`, trilho);
+      if (b) { b.scrollIntoView({ block: "nearest", inline: "nearest" }); b.focus({ preventScroll: true }); }
+    });
   }
 
   /* ---------- Agendamento: etapa 1 (serviço) ---------- */

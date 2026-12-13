@@ -190,20 +190,64 @@ h3 { font-size: 24px; line-height: 1.3; font-weight: 600; margin: 0; }
 .estilo .preco { font-weight: 700; font-size: 18px; color: var(--cafe); }
 .estilo .botao { margin-top: 8px; }
 
-/* ---------- Galeria ---------- */
-.galeria { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 768px) { .galeria { grid-template-columns: repeat(4, 1fr); } }
-.galeria button { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; }
-.galeria img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
-.galeria button:hover img { transform: scale(1.04); }
-.galeria-vazia { background: var(--creme); border-radius: var(--raio); padding: 28px; max-width: 560px; }
+/* ---------- Nota de orçamento ---------- */
+.nota-orcamento {
+  display: flex; gap: 14px; align-items: flex-start;
+  margin: 24px 0 0; padding: 18px 20px; max-width: 820px;
+  background: var(--branco); border-left: 6px solid var(--laranja); border-radius: 12px;
+  font-size: 16px; line-height: 1.5;
+}
+.nota-orcamento__icone {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--cafe); color: var(--pessego); font-weight: 700; font-size: 15px;
+}
+.nota-orcamento .link { display: inline-block; margin-top: 6px; }
+
+/* ---------- Resultados dos clientes: carrossel ---------- */
+.carrossel { margin-bottom: 24px; }
+.carrossel__trilho {
+  display: flex; gap: 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 4px 4px 8px; margin: -4px -4px 0;
+}
+.carrossel__trilho::-webkit-scrollbar { display: none; }
+.carrossel__trilho:focus-visible { outline: 3px solid var(--cafe); outline-offset: 4px; }
+.resultado {
+  flex: 0 0 78%; scroll-snap-align: start;
+  margin: 0; display: flex; flex-direction: column; gap: 10px;
+}
+@media (min-width: 560px) { .resultado { flex-basis: calc((100% - 16px) / 2.3); } }
+@media (min-width: 900px) { .resultado { flex-basis: calc((100% - 48px) / 4); } }
+.resultado button {
+  width: 100%; padding: 0; border: 0; background: var(--creme); cursor: zoom-in;
+  border-radius: var(--raio); overflow: hidden; aspect-ratio: 3 / 4; box-shadow: var(--sombra);
+}
+.resultado img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.resultado button:hover img { transform: scale(1.04); }
+.resultado figcaption {
+  align-self: flex-start; background: var(--cafe); color: var(--pessego);
+  font-weight: 600; font-size: 14px; padding: 4px 12px; border-radius: 999px;
+}
+.carrossel__controles { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 16px; }
+.carrossel__status { margin: 0; min-width: 96px; text-align: center; font-weight: 600; font-size: 16px; }
+.carrossel__seta {
+  width: 48px; height: 48px; border-radius: 50%; flex: none;
+  border: 2px solid var(--cafe); background: var(--laranja); color: var(--cafe);
+  font: 700 28px/1 var(--font-texto); cursor: pointer; display: grid; place-items: center; padding: 0 0 4px;
+}
+.carrossel__seta:hover { background: var(--cafe); color: var(--pessego); }
+.carrossel__seta:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--creme), 0 0 0 6px var(--cafe); }
+.carrossel__seta:disabled { background: #EEE0D2; color: #8E7B6D; border-color: #D9C6B4; cursor: not-allowed; }
+
+.galeria-vazia { background: var(--creme); border-radius: var(--raio); padding: 20px 24px; max-width: 560px; }
 .galeria-vazia p { margin: 0 0 8px; }
 
 .lightbox { border: 0; border-radius: var(--raio); padding: 16px; max-width: min(640px, 92vw); background: var(--creme); color: var(--cafe); }
 .lightbox::backdrop { background: rgb(68 20 0 / .8); }
-.lightbox img { max-height: 70vh; margin: 0 auto 8px; border-radius: 10px; }
-.lightbox p { margin: 0 0 12px; text-align: center; }
-.lightbox .botao { display: flex; margin: 0 auto; }
+.lightbox img { max-height: 72vh; width: auto; margin: 0 auto 8px; border-radius: 10px; }
+.lightbox p { margin: 0 0 12px; text-align: center; font-weight: 600; }
+.lightbox__controles { display: flex; align-items: center; justify-content: center; gap: 16px; }
 
 /* ---------- Antes de vir ---------- */
 .passos-preparo { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 16px; }
